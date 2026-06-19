@@ -23,13 +23,13 @@ namespace BoolFormula
     | And f1 f2 => f1.accepts v ∧ f2.accepts v
     | Or f1 f2 => f1.accepts v ∨ f2.accepts v
 
-  /-- A formula satisfies an examples if it is positive and the formula accepts,
+  /-- A formula satisfies an example if it is positive and the formula accepts,
   or if it is negative and the formula rejects.-/
   @[simp]
   def satisfies (f: BoolFormula n_sets) (v: Valuation n_sets) (positive: Bool) : Prop :=
     f.accepts v ↔ positive
 
-  /-- A formula `f1` dominates `f2` another if `f1` satisfies a superset
+  /-- A formula `f1` dominates `f2` if `f1` satisfies a superset
   of the elements satisfied by `f2`.-/
   def dominates (f1 f2: BoolFormula n_sets): Prop :=
     ∀ (v: Valuation n_sets) (b: Bool), f2.satisfies v b → f1.satisfies v b

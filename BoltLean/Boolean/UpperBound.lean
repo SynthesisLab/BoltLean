@@ -67,6 +67,8 @@ namespace Valuation
 
 end Valuation
 
+namespace BoolFormula
+
 /-- Given a list of valuations, construct a formula that accepts exactly these valuations. -/
 def UpperBoundFormula (vs: List (Valuation n_var)) : BoolFormula n_var :=
   let fs := vs.map Valuation.exact
@@ -153,3 +155,5 @@ theorem UpperBound (pos: List (Valuation n_var)) (neg: List (Valuation n_var))
         rw [Valuation.exact_correct] at hf3
         apply h v' hv'.left v hv
         exact hf3
+
+end BoolFormula
