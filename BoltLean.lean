@@ -5,3 +5,4 @@ import BoltLean.Boolean.Domination
 import BoltLean.Boolean.UpperBound
 import BoltLean.Ltl.UpperBound
 import BoltLean.LtlInf.Unroll
+import BoltLean.LtlInf.UpperBound
