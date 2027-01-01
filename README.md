@@ -33,13 +33,13 @@ Proves the suffix property `holds_periodic`: on a trace that is periodic with pe
 For lassos this gives `Lasso.holds_shift`, with `p` the stem length and `q` the cycle length.
 
 **`Unroll.lean`**
-Proves the lemma of Section 7 ("Characteristic-sequence Computation"): for a lasso with stem length `p` and cycle length `q` and a position `i < p + q`, the formula `psi1 U psi2` holds at `i` if and only if it has a witness `j` with `i ≤ j < p + 2q` (`Lasso.until_unroll`).
+Proves the lemma "Until on lassos" of Section 2: for a lasso with stem length `p` and cycle length `q` and a position `i < p + q`, the formula `psi1 U psi2` holds at `i` if and only if it has a witness `j` with `i ≤ j < p + 2q` (`Lasso.until_unroll`).
 The version `Lasso.until_unroll_cs` states the same result on characteristic sequences, using the unrolled sequence `C^u C^v C^v` of length `p + 2q`.
 Analogous statements are proved for `Release`, `Finally`, `Globally`, and `Next` (for which the successor of the last position `p + q - 1` is `p`).
 
 **`UpperBound.lean`**
 Proves the separability upper bound for infinite traces: for lists of positive and negative traces such that no positive trace equals a negative one, there is an `LTL` formula accepting exactly the positive ones (`LtlInf.UpperBound`, and `LtlInf.Lasso.UpperBound` for lassos).
-Two distinct lassos differ at a position below `max p p' + q * q'` (`Lasso.exists_diff_lt`), so they are distinguished by a formula `X^i x` or `X^i ¬x` with `i` below that bound (`Lasso.distinguish`).
+Two distinct lassos differ at a position below `max p p' + q + q'` (`Lasso.exists_diff_lt`), so they are distinguished by a formula `X^i x` or `X^i ¬x` with `i` below that bound (`Lasso.distinguish`).
 The separating formula is a disjunction over positive examples of conjunctions of such formulas.
 
 ### `BoltLean/Boolean/`

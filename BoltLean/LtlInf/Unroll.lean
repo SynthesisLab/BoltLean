@@ -7,7 +7,7 @@ For a lasso with stem length `p` and cycle length `q`, the truth value of a temp
 operator at a represented position `i < p + q` can be computed on the finite prefix of
 length `p + 2q`, i.e. on the stem followed by two copies of the cycle.
 This is the lemma of the paper used for characteristic-sequence computation on lassos
-(Section 7, "Characteristic-sequence Computation").
+(Section 2, Lemma "Until on lassos").
 
 The results are first stated for any trace that is periodic with a positive period `q`
 from position `p`, then specialised to lassos.

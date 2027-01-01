@@ -10,7 +10,7 @@ Two distinct traces differ at some position `i` on some predicate, and a formula
 positive traces of conjunctions over negative traces of such formulas, as in
 `BoltLean.Ltl.UpperBound`.
 
-For lassos, the distinguishing position can be bounded by `max p p' + q * q'`,
+For lassos, the distinguishing position can be bounded by `max p p' + q + q'`,
 where `p, p'` are the stem lengths and `q, q'` the cycle lengths.
 -/
 
@@ -104,41 +104,45 @@ theorem UpperBound (pos neg: List (InfTrace n)) (h: ∀ w ∈ pos, ∀ w' ∈ ne
 namespace Lasso
 
 /-- Two lassos denoting distinct infinite traces differ at a position below
-`max p p' + q * q'`, where `p, p'` are the stem lengths and `q, q'` the cycle lengths. -/
+`max p p' + q + q'`, where `p, p'` are the stem lengths and `q, q'` the cycle lengths. -/
 theorem exists_diff_lt (l l': Lasso n) (h: l.toTrace ≠ l'.toTrace):
-    ∃ i, i < max l.stem.length l'.stem.length + l.cycle.length * l'.cycle.length ∧
+    ∃ i, i < max l.stem.length l'.stem.length + l.cycle.length + l'.cycle.length ∧
       l.toTrace i ≠ l'.toTrace i := by
   apply Classical.byContradiction
   intro hc
   apply h
-  have hP : Periodic l.toTrace (max l.stem.length l'.stem.length)
-      (l.cycle.length * l'.cycle.length) := by
-    rw [Nat.mul_comm]
-    exact (l.toTrace_periodic.mono (Nat.le_max_left _ _)).mul _
-  have hP' : Periodic l'.toTrace (max l.stem.length l'.stem.length)
-      (l.cycle.length * l'.cycle.length) :=
-    (l'.toTrace_periodic.mono (Nat.le_max_right _ _)).mul _
-  have hQ : 0 < l.cycle.length * l'.cycle.length :=
-    Nat.mul_pos l.cycle_length_pos l'.cycle_length_pos
+  have hp := Nat.le_max_left l.stem.length l'.stem.length
+  have hp' := Nat.le_max_right l.stem.length l'.stem.length
+  have hq := l.cycle_length_pos
+  have hq' := l'.cycle_length_pos
   funext i
   induction i using Nat.strongRecOn with
   | _ i ih =>
-    by_cases hi : i < max l.stem.length l'.stem.length + l.cycle.length * l'.cycle.length
+    by_cases hi : i < max l.stem.length l'.stem.length + l.cycle.length + l'.cycle.length
     · apply Classical.byContradiction
       intro hne
       exact hc ⟨i, hi, hne⟩
-    · have e := ih (i - l.cycle.length * l'.cycle.length) (by omega)
-      have e1 := hP (i - l.cycle.length * l'.cycle.length) (by omega)
-      have e2 := hP' (i - l.cycle.length * l'.cycle.length) (by omega)
-      rw [show i - l.cycle.length * l'.cycle.length + l.cycle.length * l'.cycle.length = i
-        by omega] at e1 e2
-      rw [e1, e2, e]
+    · -- w(i) = w(i-q) = w'(i-q) = w'(i-q-q') = w(i-q-q') = w(i-q') = w'(i-q') = w'(i)
+      have e1 := l.toTrace_periodic (i - l.cycle.length) (by omega)
+      have e2 := ih (i - l.cycle.length) (by omega)
+      have e3 := l'.toTrace_periodic (i - l.cycle.length - l'.cycle.length) (by omega)
+      have e4 := ih (i - l.cycle.length - l'.cycle.length) (by omega)
+      have e5 := l.toTrace_periodic (i - l.cycle.length - l'.cycle.length) (by omega)
+      have e6 := ih (i - l'.cycle.length) (by omega)
+      have e7 := l'.toTrace_periodic (i - l'.cycle.length) (by omega)
+      rw [show i - l.cycle.length + l.cycle.length = i by omega] at e1
+      rw [show i - l.cycle.length - l'.cycle.length + l'.cycle.length
+        = i - l.cycle.length by omega] at e3
+      rw [show i - l.cycle.length - l'.cycle.length + l.cycle.length
+        = i - l'.cycle.length by omega] at e5
+      rw [show i - l'.cycle.length + l'.cycle.length = i by omega] at e7
+      rw [e1, e2, e3, ← e4, ← e5, e6, ← e7]
 
 /-- Two lassos denoting distinct infinite traces are distinguished by a formula `X^i x` or
-`X^i ¬x` with `i < max p p' + q * q'`. -/
+`X^i ¬x` with `i < max p p' + q + q'`. -/
 theorem distinguish (l l': Lasso n) (h: l.toTrace ≠ l'.toTrace):
     ∃ (i: Nat) (v: Fin n) (neg: Bool),
-      i < max l.stem.length l'.stem.length + l.cycle.length * l'.cycle.length ∧
+      i < max l.stem.length l'.stem.length + l.cycle.length + l'.cycle.length ∧
       (nexts i (Formula.Var v neg)).accepts l.toTrace ∧
       ¬ (nexts i (Formula.Var v neg)).accepts l'.toTrace := by
   have ⟨i, hi, hne⟩ := exists_diff_lt l l' h
